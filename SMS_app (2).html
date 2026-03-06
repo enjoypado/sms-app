@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMS — Self Motivation System</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@300;400;500;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #12121a;
+    --bg3: #1a1a26;
+    --card: #16161f;
+    --border: #2a2a3d;
+    --gold: #ffd700;
+    --gold2: #ffaa00;
+    --cyan: #00e5ff;
+    --green: #00ff88;
+    --red: #ff3366;
+    --purple: #b44eff;
+    --text: #e8e8f0;
+    --text2: #8888aa;
+    --glow-gold: 0 0 20px rgba(255,215,0,0.4);
+    --glow-cyan: 0 0 20px rgba(0,229,255,0.4);
+    --glow-green: 0 0 20px rgba(0,255,136,0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+
+  /* HEADER */
+  header {
+    padding: 24px 0 16px;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+  .header-inner {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1.4rem;
+    letter-spacing: 4px;
+    background: linear-gradient(90deg, var(--gold), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .logo span { font-size: 0.65rem; color: var(--text2); letter-spacing: 2px; display: block; font-family: 'Noto Sans KR'; -webkit-text-fill-color: var(--text2); }
+  .month-selector {
+    display: flex; gap: 8px; align-items: center;
+  }
+  .month-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    padding: 6px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: 'Noto Sans KR';
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+  .month-btn.active, .month-btn:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    box-shadow: var(--glow-cyan);
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex; gap: 4px;
+    padding: 16px 0;
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 8px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text2);
+    background: transparent;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab.active {
+    background: var(--bg3);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .tab:hover:not(.active) { color: var(--text); background: var(--bg2); }
+
+  .tab-content { display: none; padding-bottom: 60px; }
+  .tab-content.active { display: block; }
+
+  /* HERO STATS */
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    padding: 20px 0;
+  }
+  @media (max-width: 600px) { .hero { grid-template-columns: 1fr 1fr; } }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+  .stat-card:hover { transform: translateY(-2px); }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    padding: 1px;
+    background: linear-gradient(135deg, transparent, transparent);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  .stat-card.gold::before { background: linear-gradient(135deg, var(--gold), transparent); }
+  .stat-card.cyan::before { background: linear-gradient(135deg, var(--cyan), transparent); }
+  .stat-card.green::before { background: linear-gradient(135deg, var(--green), transparent); }
+
+  .stat-label { font-size: 0.75rem; color: var(--text2); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .stat-value {
+    font-family: 'Orbitron', monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .stat-value.gold { color: var(--gold); text-shadow: var(--glow-gold); }
+  .stat-value.cyan { color: var(--cyan); text-shadow: var(--glow-cyan); }
+  .stat-value.green { color: var(--green); text-shadow: var(--glow-green); }
+  .stat-sub { font-size: 0.75rem; color: var(--text2); margin-top: 6px; }
+
+  /* LEVEL BADGE */
+  .level-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, var(--gold2), var(--gold));
+    color: #000;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.8rem;
+    margin-top: 8px;
+  }
+
+  /* PROGRESS BAR */
+  .progress-wrap { margin: 6px 0; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text2); margin-bottom: 4px; }
+  .progress-track {
+    height: 8px;
+    background: var(--bg3);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1s cubic-bezier(0.4,0,0.2,1);
+    position: relative;
+  }
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 20px;
+    background: rgba(255,255,255,0.4);
+    border-radius: 4px;
+    filter: blur(4px);
+  }
+  .progress-fill.gold { background: linear-gradient(90deg, var(--gold2), var(--gold)); }
+  .progress-fill.cyan { background: linear-gradient(90deg, #0099cc, var(--cyan)); }
+  .progress-fill.green { background: linear-gradient(90deg, #00aa55, var(--green)); }
+  .progress-fill.red { background: linear-gradient(90deg, #cc0033, var(--red)); }
+  .progress-fill.purple { background: linear-gradient(90deg, #7700cc, var(--purple)); }
+
+  /* SCORE INPUT GRID */
+  .section-title {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin: 24px 0 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+  }
+
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+  }
+
+  .score-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: border-color 0.2s;
+  }
+  .score-item:hover { border-color: var(--gold2); }
+  .score-item.negative:hover { border-color: var(--red); }
+
+  .score-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .score-info { flex: 1; min-width: 0; }
+  .score-name { font-weight: 500; font-size: 0.9rem; }
+  .score-desc { font-size: 0.72rem; color: var(--text2); margin-top: 2px; }
+
+  .score-input-wrap { display: flex; align-items: center; gap: 6px; }
+  .score-pts { font-size: 0.75rem; color: var(--text2); }
+
+  .num-input {
+    display: flex; align-items: center; gap: 4px;
+  }
+  .num-btn {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .num-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .negative .num-btn:hover { border-color: var(--red); color: var(--red); }
+  .num-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    min-width: 32px;
+    text-align: center;
+    color: var(--gold);
+  }
+  .negative .num-val { color: var(--red); }
+
+  /* DAILY SCORE DISPLAY */
+  .daily-total {
+    background: var(--card);
+    border: 1px solid var(--gold);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin: 16px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: var(--glow-gold);
+  }
+  .daily-total-label { font-size: 0.85rem; color: var(--text2); }
+  .daily-total-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: var(--glow-gold);
+  }
+  .save-btn {
+    background: linear-gradient(135deg, var(--gold2), var(--gold));
+    color: #000;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .save-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--glow-gold);
+  }
+
+  /* CALENDAR */
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .cal-header { text-align: center; font-size: 0.7rem; color: var(--text2); padding: 4px; }
+  .cal-day {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-size: 0.72rem;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    transition: all 0.15s;
+    position: relative;
+  }
+  .cal-day:hover { border-color: var(--cyan); }
+  .cal-day.today { border-color: var(--cyan); background: rgba(0,229,255,0.08); }
+  .cal-day.has-score { background: var(--bg3); }
+  .cal-day .day-num { font-weight: 500; }
+  .cal-day .day-score {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.6rem;
+    margin-top: 2px;
+  }
+  .cal-day.lv5 { background: rgba(255,215,0,0.12); border-color: var(--gold); }
+  .cal-day.lv4 { background: rgba(0,255,136,0.1); border-color: var(--green); }
+  .cal-day.lv3 { background: rgba(0,229,255,0.08); border-color: var(--cyan); }
+  .cal-day.lv2 { background: rgba(180,78,255,0.08); border-color: var(--purple); }
+  .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+
+  /* REWARD TRACK */
+  .reward-track { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+  .reward-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 16px;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .reward-item.unlocked {
+    border-color: var(--gold);
+    background: rgba(255,215,0,0.05);
+  }
+  .reward-item.unlocked::before {
+    content: '✓';
+    position: absolute;
+    right: 16px;
+    font-size: 1.2rem;
+    color: var(--gold);
+  }
+  .reward-pts {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--cyan);
+    min-width: 80px;
+  }
+  .reward-name { font-weight: 500; }
+  .reward-name.locked { color: var(--text2); }
+
+  /* MONTHLY REWARDS */
+  .monthly-reward-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 8px;
+  }
+  @media (max-width: 600px) { .monthly-reward-grid { grid-template-columns: repeat(2, 1fr); } }
+  .mr-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .mr-card.achieved {
+    border-color: var(--gold);
+    background: rgba(255,215,0,0.05);
+    box-shadow: var(--glow-gold);
+  }
+  .mr-pts { font-family: 'Orbitron', monospace; font-size: 0.8rem; color: var(--gold); margin-bottom: 6px; }
+  .mr-prize { font-size: 1.3rem; margin-bottom: 4px; }
+  .mr-label { font-size: 0.75rem; color: var(--text2); }
+  .mr-label.achieved { color: var(--text); }
+
+  /* CONFETTI */
+  .confetti-container {
+    position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 10px; height: 10px;
+    opacity: 0;
+    animation: confettiFall 3s ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    top: 80px; left: 50%; transform: translateX(-50%);
+    background: var(--bg3);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 12px 24px;
+    font-weight: 500;
+    color: var(--gold);
+    box-shadow: var(--glow-gold);
+    z-index: 1000;
+    animation: toastAnim 3s ease forwards;
+  }
+  @keyframes toastAnim {
+    0% { opacity: 0; top: 60px; }
+    10% { opacity: 1; top: 80px; }
+    80% { opacity: 1; top: 80px; }
+    100% { opacity: 0; top: 60px; }
+  }
+
+  /* SCORE BREAKDOWN */
+  .breakdown-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .breakdown-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 14px;
+    background: var(--bg2);
+    border-radius: 8px;
+    font-size: 0.85rem;
+  }
+  .breakdown-row .pts {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .breakdown-row .pts.pos { color: var(--green); }
+  .breakdown-row .pts.neg { color: var(--red); }
+
+  /* STREAK BADGE */
+  .streak-row {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px;
+  }
+  .streak-badge {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.8rem;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .streak-badge.active {
+    border-color: var(--gold);
+    background: rgba(255,215,0,0.08);
+    color: var(--gold);
+  }
+
+  /* KPI SECTION */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    transition: all 0.2s;
+  }
+  .kpi-card.over { border-color: var(--green); background: rgba(0,255,136,0.04); }
+  .kpi-card.under { border-color: var(--red); background: rgba(255,51,102,0.04); }
+  .kpi-name { font-size: 0.8rem; color: var(--text2); margin-bottom: 4px; }
+  .kpi-vals { display: flex; justify-content: space-between; align-items: baseline; }
+  .kpi-current { font-family: 'Orbitron', monospace; font-size: 1.1rem; font-weight: 700; }
+  .kpi-target { font-size: 0.75rem; color: var(--text2); }
+  .kpi-diff { font-size: 0.78rem; font-weight: 600; margin-top: 4px; }
+  .kpi-diff.pos { color: var(--green); }
+  .kpi-diff.neg { color: var(--red); }
+
+  /* SYNC BANNER */
+  .sync-banner {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin: 12px 0;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .sync-banner.connected { border-color: var(--green); background: rgba(0,255,136,0.04); }
+  .sync-banner.error { border-color: var(--red); background: rgba(255,51,102,0.04); }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink:0; }
+  .sync-dot.green { background: var(--green); box-shadow: var(--glow-green); }
+  .sync-dot.red { background: var(--red); }
+  .sync-dot.yellow { background: var(--gold); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .sync-text { flex:1; font-size:0.82rem; min-width:120px; }
+  .sync-text strong { color: var(--text); }
+  .sync-text small { color: var(--text2); font-size:0.72rem; display:block; margin-top:2px; }
+  .url-input {
+    flex: 1; min-width: 200px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-family: monospace;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .url-input:focus { border-color: var(--cyan); }
+  .connect-btn {
+    background: var(--cyan);
+    color: #000;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .connect-btn:hover { opacity: 0.85; }
+  .sync-btn {
+    background: transparent;
+    border: 1px solid var(--green);
+    color: var(--green);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .sync-btn:hover { background: rgba(0,255,136,0.1); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .glow-text-gold { color: var(--gold); text-shadow: var(--glow-gold); }
+  .glow-text-cyan { color: var(--cyan); text-shadow: var(--glow-cyan); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+
+  .card-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .card-title {
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    color: var(--text2);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title span { font-size: 1rem; }
+</style>
+</head>
+<body>
+
+<div class="confetti-container" id="confetti"></div>
+
+<header>
+  <div class="container">
+    <div class="header-inner">
+      <div class="logo">
+        SMS
+        <span>Self Motivation System</span>
+      </div>
+      <div class="month-selector">
+        <button class="month-btn" onclick="setMonth(1)" id="btn-1">1월</button>
+        <button class="month-btn active" onclick="setMonth(2)" id="btn-2">2월</button>
+        <button class="month-btn" onclick="setMonth(3)" id="btn-3">3월 ★</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('dashboard')">🎮 대시보드</div>
+    <div class="tab" onclick="switchTab('daily')">✏️ 오늘 입력</div>
+    <div class="tab" onclick="switchTab('calendar')">📅 달력</div>
+    <div class="tab" onclick="switchTab('rewards')">🏆 보상</div>
+    <div class="tab" onclick="switchTab('kpi')">📊 KPI</div>
+    <div class="tab" onclick="switchTab('settings')">⚙️ 설정</div>
+  </div>
+
+  <!-- SYNC STATUS BAR -->
+  <div id="sync-banner" class="sync-banner">
+    <div class="sync-dot yellow" id="sync-dot"></div>
+    <div class="sync-text">
+      <strong id="sync-status-text">Google Sheets 연동 안 됨</strong>
+      <small id="sync-status-sub">⚙️ 설정 탭에서 URL을 입력하면 자동 저장됩니다</small>
+    </div>
+    <button class="sync-btn" id="sync-now-btn" onclick="syncNow()" style="display:none">🔄 지금 동기화</button>
+  </div>
+
+  <!-- DASHBOARD TAB -->
+  <div class="tab-content active" id="tab-dashboard">
+    <div class="hero">
+      <div class="stat-card gold">
+        <div class="stat-label">이번달 총점</div>
+        <div class="stat-value gold" id="dash-total">0</div>
+        <div class="stat-sub" id="dash-days">0일 입력됨</div>
+        <div class="level-badge" id="dash-level">🏅 LV 1</div>
+      </div>
+      <div class="stat-card cyan">
+        <div class="stat-label">오늘 점수</div>
+        <div class="stat-value cyan" id="dash-today">-</div>
+        <div class="stat-sub" id="dash-today-date">아직 입력 안 함</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">누계 점수</div>
+        <div class="stat-value green" id="dash-cumulative">126,495</div>
+        <div class="stat-sub">다음 보상까지 <span id="next-reward-gap" style="color:var(--gold)">-</span>점</div>
+      </div>
+    </div>
+
+    <div class="section-title">🎯 이번달 목표 진행</div>
+    <div class="card-box" style="margin-bottom:16px">
+      <div class="progress-wrap" style="margin-bottom:16px">
+        <div class="progress-label">
+          <span>월 목표: <span id="target-label">1,500점</span></span>
+          <span id="target-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill gold" id="target-bar" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="streak-row" id="streak-row">
+        <div class="streak-badge" id="badge-1000">🥉 1000점 클리어</div>
+        <div class="streak-badge" id="badge-1300">🥈 1300점 클리어</div>
+        <div class="streak-badge" id="badge-1500">🥇 1500점 클리어!</div>
+        <div class="streak-badge" id="badge-mission">🔥 일간미션 연속</div>
+      </div>
+    </div>
+
+    <div class="section-title">📈 카테고리별 현황</div>
+    <div class="breakdown-list" id="category-breakdown"></div>
+
+    <div class="section-title">🗓 이번달 일간 현황</div>
+    <div class="card-box">
+      <div id="mini-calendar"></div>
+    </div>
+  </div>
+
+  <!-- DAILY INPUT TAB -->
+  <div class="tab-content" id="tab-daily">
+    <div class="daily-total">
+      <div>
+        <div class="daily-total-label">오늘의 점수</div>
+        <div class="daily-total-val" id="live-total">0</div>
+      </div>
+      <button class="save-btn" onclick="saveToday()">💾 저장</button>
+    </div>
+
+    <div class="section-title">🎯 미션</div>
+    <div class="score-grid" id="grid-mission"></div>
+
+    <div class="section-title">💪 Self 자기관리</div>
+    <div class="score-grid" id="grid-self"></div>
+
+    <div class="section-title">✨ 영성</div>
+    <div class="score-grid" id="grid-spirit"></div>
+
+    <div class="section-title">💼 업무</div>
+    <div class="score-grid" id="grid-work"></div>
+
+    <div class="section-title">👨‍👩‍👧‍👦 가족</div>
+    <div class="score-grid" id="grid-family"></div>
+
+    <div class="section-title">🚫 습관 개선</div>
+    <div class="score-grid" id="grid-habit"></div>
+  </div>
+
+  <!-- CALENDAR TAB -->
+  <div class="tab-content" id="tab-calendar">
+    <div class="section-title">📅 <span id="cal-month-label">월</span> 달력</div>
+    <div class="card-box">
+      <div class="calendar-grid" id="full-calendar"></div>
+    </div>
+    <div class="card-box" style="margin-top:16px" id="day-detail-box">
+      <div class="card-title"><span>📊</span> 날짜를 클릭하면 상세 보기</div>
+      <div id="day-detail-content" style="color:var(--text2); font-size:0.85rem">달력에서 날짜를 선택하세요.</div>
+    </div>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div class="tab-content" id="tab-settings">
+    <div class="section-title">☁️ Google Sheets 연동</div>
+    <div class="card-box" style="margin-bottom:16px">
+      <div class="card-title"><span>📋</span> 설정 방법 (5단계)</div>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:0.85rem;line-height:1.7">
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <span style="background:var(--gold);color:#000;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;flex-shrink:0">1</span>
+          <span><strong style="color:var(--text)">Google Sheets 새 파일 생성</strong><br><span style="color:var(--text2)">sheets.google.com → 새 스프레드시트</span></span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <span style="background:var(--gold);color:#000;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;flex-shrink:0">2</span>
+          <span><strong style="color:var(--text)">Apps Script 열기</strong><br><span style="color:var(--text2)">확장 프로그램 → Apps Script 클릭</span></span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <span style="background:var(--gold);color:#000;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;flex-shrink:0">3</span>
+          <span><strong style="color:var(--text)">코드 붙여넣기 후 저장</strong><br><span style="color:var(--text2)">SMS_GoogleAppsScript.gs 파일 내용을 전체 복붙 → Ctrl+S</span></span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <span style="background:var(--gold);color:#000;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;flex-shrink:0">4</span>
+          <span><strong style="color:var(--text)">웹앱으로 배포</strong><br><span style="color:var(--text2)">배포 → 새 배포 → 유형: 웹앱 → 액세스: 모든 사용자 → 배포</span></span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <span style="background:var(--gold);color:#000;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;flex-shrink:0">5</span>
+          <span><strong style="color:var(--text)">URL 붙여넣기</strong><br><span style="color:var(--text2)">배포 후 나오는 URL을 아래에 입력</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-box" style="margin-bottom:16px">
+      <div class="card-title"><span>🔗</span> Apps Script URL 입력</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <input class="url-input" id="script-url-input" placeholder="https://script.google.com/macros/s/..." />
+        <button class="connect-btn" onclick="connectSheets()">연결 테스트</button>
+      </div>
+      <div id="connect-result" style="margin-top:10px;font-size:0.8rem"></div>
+    </div>
+
+    <div class="card-box">
+      <div class="card-title"><span>📤</span> 데이터 관리</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="sync-btn" onclick="syncNow()">🔄 전체 동기화</button>
+        <button class="sync-btn" style="border-color:var(--red);color:var(--red)" onclick="clearLocalData()">🗑️ 로컬 데이터 초기화</button>
+      </div>
+      <div style="margin-top:10px;font-size:0.75rem;color:var(--text2)" id="last-sync-time">마지막 동기화: -</div>
+    </div>
+  </div>
+  <div class="tab-content" id="tab-rewards">
+    <div class="section-title">🎁 이번달 인센티브</div>
+    <div class="monthly-reward-grid" id="monthly-rewards"></div>
+
+    <div class="section-title">🏆 누계 보상 달성표</div>
+    <div class="reward-track" id="cumulative-rewards"></div>
+  </div>
+
+  <!-- KPI TAB -->
+  <div class="tab-content" id="tab-kpi">
+    <div class="section-title">📊 KPI 달성 현황</div>
+    <div class="kpi-grid" id="kpi-grid"></div>
+
+    <div class="section-title">🎯 목표 점수 설정</div>
+    <div class="card-box">
+      <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+        <div>
+          <div style="font-size:0.8rem;color:var(--text2);margin-bottom:6px">월 목표 점수</div>
+          <div style="display:flex;gap:8px">
+            <button class="month-btn" id="goal-1000" onclick="setGoal(1000)">1000</button>
+            <button class="month-btn" id="goal-1300" onclick="setGoal(1300)">1300</button>
+            <button class="month-btn active" id="goal-1500" onclick="setGoal(1500)">1500</button>
+          </div>
+        </div>
+        <div style="flex:1;min-width:200px">
+          <div class="progress-label">
+            <span>진행률</span>
+            <span id="kpi-pct">0%</span>
+          </div>
+          <div class="progress-track" style="height:12px">
+            <div class="progress-fill gold" id="kpi-bar" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// GOOGLE SHEETS SYNC
+// ============================================================
+let SCRIPT_URL = localStorage.getItem('sms_script_url') || '';
+let isSyncing = false;
+
+function setSyncStatus(status, text, sub) {
+  const banner = document.getElementById('sync-banner');
+  const dot = document.getElementById('sync-dot');
+  const statusText = document.getElementById('sync-status-text');
+  const statusSub = document.getElementById('sync-status-sub');
+  const syncBtn = document.getElementById('sync-now-btn');
+
+  banner.className = 'sync-banner';
+  dot.className = 'sync-dot';
+
+  if (status === 'connected') {
+    banner.classList.add('connected');
+    dot.classList.add('green');
+    syncBtn.style.display = 'block';
+  } else if (status === 'error') {
+    banner.classList.add('error');
+    dot.classList.add('red');
+    syncBtn.style.display = 'none';
+  } else {
+    dot.classList.add('yellow');
+    syncBtn.style.display = 'none';
+  }
+  statusText.textContent = text;
+  statusSub.textContent = sub;
+}
+
+async function sheetsRequest(params) {
+  if (!SCRIPT_URL) return null;
+  return new Promise((resolve, reject) => {
+    const cbName = 'sms_cb_' + Date.now();
+    params.callback = cbName;
+    const url = SCRIPT_URL + '?' + new URLSearchParams(params).toString();
+    const script = document.createElement('script');
+    script.src = url;
+    const timer = setTimeout(() => {
+      delete window[cbName];
+      document.body.removeChild(script);
+      reject(new Error('timeout'));
+    }, 10000);
+    window[cbName] = (data) => {
+      clearTimeout(timer);
+      delete window[cbName];
+      document.body.removeChild(script);
+      resolve(data);
+    };
+    document.body.appendChild(script);
+  });
+}
+
+async function connectSheets() {
+  const input = document.getElementById('script-url-input');
+  const url = input.value.trim();
+  const resultEl = document.getElementById('connect-result');
+
+  if (!url) {
+    resultEl.innerHTML = '<span style="color:var(--red)">❌ URL을 입력해주세요</span>';
+    return;
+  }
+
+  resultEl.innerHTML = '<span style="color:var(--gold)">🔄 연결 테스트 중...</span>';
+  setSyncStatus('loading', '연결 테스트 중...', '잠시만요');
+
+  try {
+    SCRIPT_URL = url;
+    const data = await sheetsRequest({ action: 'getData' });
+    if (data && data.success) {
+      localStorage.setItem('sms_script_url', url);
+      resultEl.innerHTML = '<span style="color:var(--green)">✅ 연결 성공! 데이터를 불러왔습니다.</span>';
+      setSyncStatus('connected', '✅ Google Sheets 연동됨', '데이터가 자동으로 저장됩니다');
+
+      // 데이터 로드
+      loadFromSheets(data);
+      showToast('🎉 Google Sheets 연결 성공!');
+    } else {
+      throw new Error(data?.error || '응답 오류');
+    }
+  } catch(e) {
+    SCRIPT_URL = '';
+    resultEl.innerHTML = `<span style="color:var(--red)">❌ 연결 실패: ${e.message}<br>URL을 다시 확인해주세요.</span>`;
+    setSyncStatus('error', '연결 실패', 'URL을 확인하고 다시 시도하세요');
+  }
+}
+
+function loadFromSheets(data) {
+  if (data.months) {
+    Object.keys(data.months).forEach(m => {
+      const mi = parseInt(m);
+      if (!state.months[mi]) state.months[mi] = { days: {} };
+      const incoming = data.months[m].days || {};
+      Object.keys(incoming).forEach(d => {
+        state.months[mi].days[parseInt(d)] = incoming[d];
+      });
+    });
+  }
+  if (data.meta) {
+    if (data.meta.baseCumulative) state.baseCumulative = data.meta.baseCumulative;
+    if (data.meta.goalScore) state.goalScore = data.meta.goalScore;
+  }
+  const now = new Date().toLocaleString('ko-KR');
+  document.getElementById('last-sync-time').textContent = `마지막 동기화: ${now}`;
+  renderDashboard();
+  renderRewards();
+  renderKPI();
+  renderFullCalendar();
+}
+
+async function syncNow() {
+  if (!SCRIPT_URL || isSyncing) return;
+  isSyncing = true;
+  setSyncStatus('loading', '🔄 동기화 중...', '데이터를 불러오는 중입니다');
+
+  try {
+    const data = await sheetsRequest({ action: 'getData' });
+    if (data && data.success) {
+      loadFromSheets(data);
+      setSyncStatus('connected', '✅ Google Sheets 연동됨', `동기화 완료 · ${new Date().toLocaleTimeString('ko-KR')}`);
+      showToast('🔄 동기화 완료!');
+    } else {
+      throw new Error(data?.error || '오류');
+    }
+  } catch(e) {
+    setSyncStatus('error', '동기화 실패', e.message);
+  }
+  isSyncing = false;
+}
+
+async function saveDayToSheets(month, day, total, detail) {
+  if (!SCRIPT_URL) return;
+  try {
+    await sheetsRequest({
+      action: 'saveDay',
+      month, day, total,
+      detail: JSON.stringify(detail)
+    });
+    setSyncStatus('connected', '✅ Google Sheets 연동됨', `저장 완료 · ${new Date().toLocaleTimeString('ko-KR')}`);
+  } catch(e) {
+    setSyncStatus('error', '저장 실패', '나중에 다시 동기화하세요');
+  }
+}
+
+function clearLocalData() {
+  if (!confirm('로컬 데이터를 초기화할까요? Google Sheets 데이터는 유지됩니다.')) return;
+  state.months = { 1:{days:{}}, 2:{days:{}}, 3:{days:{}}, 4:{days:{}},
+                   5:{days:{}}, 6:{days:{}}, 7:{days:{}}, 8:{days:{}},
+                   9:{days:{}}, 10:{days:{}}, 11:{days:{}}, 12:{days:{}} };
+  renderDashboard();
+  if (SCRIPT_URL) syncNow();
+  showToast('🗑️ 로컬 데이터 초기화 완료');
+}
+
+// ============================================================
+// GOOGLE SHEETS SYNC
+// ============================================================
+const ITEMS = [
+  // category, id, name, desc, pts, perUnit, icon, group
+  { cat:'미션', id:'daily_mission', name:'일간 미션', desc:'매일 Clear (1개 남을시 0.2 감소)', pts:40, unit:'달성률', icon:'🎯', group:'mission' },
+  { cat:'미션', id:'weekly_mission', name:'주간 미션', desc:'주간 Clear', pts:100, unit:'회', icon:'📅', group:'mission' },
+  { cat:'미션', id:'monthly_mission', name:'월간 미션', desc:'월간 Clear', pts:100, unit:'회', icon:'🏆', group:'mission' },
+  { cat:'미션', id:'special_mission', name:'특별 미션', desc:'30일 챌린지', pts:100, unit:'회', icon:'⭐', group:'mission' },
+  { cat:'Self', id:'sleep', name:'취침/기상', desc:'23:00~07:00 (6시 기상 시 +2점)', pts:5, unit:'회', icon:'🌙', group:'self' },
+  { cat:'Self', id:'exercise', name:'운동', desc:'매일 Clear', pts:10, unit:'회', icon:'💪', group:'self' },
+  { cat:'영성', id:'soul_care', name:'영혼 돌봄', desc:'한 영혼에게 연락', pts:3, unit:'회', icon:'✝️', group:'spirit' },
+  { cat:'업무', id:'doc_write', name:'자료 작성', desc:'작성 Page당', pts:3, unit:'장', icon:'📝', group:'work' },
+  { cat:'업무', id:'lecture', name:'강의', desc:'시간당', pts:5, unit:'시간', icon:'🎤', group:'work' },
+  { cat:'업무', id:'publish', name:'출판', desc:'20분 / Page당', pts:5, unit:'page', icon:'📖', group:'work' },
+  { cat:'가족', id:'kids_study', name:'아이들 공부', desc:'시행시 30분', pts:3, unit:'회', icon:'📚', group:'family' },
+  { cat:'가족', id:'family_worship', name:'가족 예배', desc:'주 3회 목표', pts:5, unit:'회', icon:'🙏', group:'family' },
+  { cat:'가족', id:'play_kids', name:'애들과 놀기', desc:'시행시', pts:3, unit:'회', icon:'🎈', group:'family' },
+  { cat:'습관', id:'drink', name:'음주', desc:'회당 감점!', pts:-10, unit:'회', icon:'🍺', group:'habit', negative:true },
+];
+
+const KPI = [
+  { id:'daily_mission', name:'일간 미션', target:836 },
+  { id:'sleep', name:'취침/기상', target:80 },
+  { id:'exercise', name:'운동', target:130 },
+  { id:'soul_care', name:'영혼 돌봄', target:87 },
+  { id:'doc_write', name:'자료 작성', target:54 },
+  { id:'lecture', name:'강의', target:160 },
+  { id:'publish', name:'출판', target:195 },
+  { id:'kids_study', name:'아이들 공부', target:12 },
+  { id:'family_worship', name:'가족 예배', target:65 },
+  { id:'play_kids', name:'애들과 놀기', target:6 },
+  { id:'drink', name:'음주(감점)', target:-70 },
+];
+
+const CUMULATIVE_REWARDS = [
+  { pts:110000, name:'이어폰 구매', icon:'🎧' },
+  { pts:115000, name:'현정 차 변경', icon:'🚗' },
+  { pts:120000, name:'노트북', icon:'💻' },
+  { pts:125000, name:'가족 해외 여행', icon:'✈️' },
+  { pts:130000, name:'자전거', icon:'🚲' },
+  { pts:135000, name:'여행', icon:'🌴' },
+  { pts:140000, name:'오디오', icon:'🎵' },
+  { pts:145000, name:'여행', icon:'🗺️' },
+  { pts:150000, name:'차 변경 (Q7..)', icon:'🚙' },
+];
+
+const MONTHLY_REWARDS = [
+  { threshold:1000, prize:'쇼핑권 1개', icon:'🛍️' },
+  { threshold:1300, prize:'쇼핑권 2개', icon:'🛍️🛍️' },
+  { threshold:1500, prize:'쇼핑권 3개!', icon:'🛍️🛍️🛍️' },
+];
+
+// STATE
+let state = {
+  currentMonth: 3,
+  goalScore: 1500,
+  baseCumulative: 126495,
+  months: {
+    1: { total: 1793, days: {} },
+    2: { total: 821, days: {} },
+    3: { total: 0, days: {} }
+  },
+  todayInput: {}
+};
+
+// Pre-populate Jan & Feb with some day data for demo
+(function() {
+  const jan = { 1:52, 2:48, 3:55, 4:10, 5:60, 6:72, 7:45, 8:63, 9:50, 10:55, 11:12, 12:48, 13:65, 14:58, 15:70, 16:62, 17:55, 18:50, 19:48, 20:52, 21:30, 22:63, 23:48, 24:70, 25:75, 26:60, 27:65, 28:58, 29:70, 30:72, 31:68 };
+  const feb = { 1:35, 2:50, 3:42, 4:10, 6:38, 7:55, 8:45, 9:60, 10:38, 11:48, 12:55, 13:18, 14:45, 15:38, 16:12, 19:28, 20:35, 21:55, 22:68, 23:65, 24:72, 25:60, 26:45, 27:30, 28:42 };
+  state.months[1].days = jan;
+  state.months[2].days = feb;
+})();
+
+function getMonthData() { return state.months[state.currentMonth]; }
+
+function getMonthTotal() {
+  return Object.values(getMonthData().days).reduce((s, d) => {
+    if (typeof d === 'number') return s + d;
+    if (typeof d === 'object' && d.total) return s + d.total;
+    return s;
+  }, 0);
+}
+
+function getCumulative() {
+  return state.baseCumulative + (getMonthTotal() - (state.months[3].total || 0));
+}
+
+function getLevel(score) {
+  if (score >= 1500) return { lv: 5, label: '🥇 GOLD', color: 'var(--gold)' };
+  if (score >= 1300) return { lv: 4, label: '🥈 SILVER', color: '#c0c0c0' };
+  if (score >= 1000) return { lv: 3, label: '🥉 BRONZE', color: '#cd7f32' };
+  if (score >= 700) return { lv: 2, label: '💙 IRON', color: 'var(--cyan)' };
+  return { lv: 1, label: '⚪ STONE', color: 'var(--text2)' };
+}
+
+// ============================================================
+// RENDER FUNCTIONS
+// ============================================================
+
+function renderDashboard() {
+  const monthData = getMonthData();
+  const total = getMonthTotal();
+  const days = Object.keys(monthData.days).length;
+  const level = getLevel(total);
+  const cumulative = state.baseCumulative + total;
+
+  document.getElementById('dash-total').textContent = total.toLocaleString();
+  document.getElementById('dash-days').textContent = `${days}일 입력됨`;
+  document.getElementById('dash-level').textContent = level.label;
+
+  // Today
+  const today = new Date().getDate();
+  const todayScore = monthData.days[today];
+  if (todayScore !== undefined) {
+    const v = typeof todayScore === 'object' ? todayScore.total : todayScore;
+    document.getElementById('dash-today').textContent = v;
+    document.getElementById('dash-today-date').textContent = `${state.currentMonth}월 ${today}일`;
+  } else {
+    document.getElementById('dash-today').textContent = '-';
+    document.getElementById('dash-today-date').textContent = '아직 입력 안 함';
+  }
+
+  // Cumulative
+  document.getElementById('dash-cumulative').textContent = cumulative.toLocaleString();
+  const nextReward = CUMULATIVE_REWARDS.find(r => r.pts > cumulative);
+  document.getElementById('next-reward-gap').textContent = nextReward ? (nextReward.pts - cumulative).toLocaleString() : 'MAX!';
+
+  // Progress bar
+  const pct = Math.min(100, Math.round(total / state.goalScore * 100));
+  document.getElementById('target-bar').style.width = pct + '%';
+  document.getElementById('target-pct').textContent = pct + '%';
+  document.getElementById('target-label').textContent = state.goalScore.toLocaleString() + '점';
+
+  // Badges
+  const b1000 = document.getElementById('badge-1000');
+  const b1300 = document.getElementById('badge-1300');
+  const b1500 = document.getElementById('badge-1500');
+  b1000.classList.toggle('active', total >= 1000);
+  b1300.classList.toggle('active', total >= 1300);
+  b1500.classList.toggle('active', total >= 1500);
+
+  // Category breakdown
+  const cats = ['미션', 'Self', '영성', '업무', '가족', '습관'];
+  const catIcons = { '미션':'🎯', 'Self':'💪', '영성':'✝️', '업무':'💼', '가족':'👨‍👩‍👧‍👦', '습관':'🚫' };
+  const breakdown = document.getElementById('category-breakdown');
+  breakdown.innerHTML = '';
+  // Estimate from total proportionally (mock breakdown)
+  const mockCatPcts = { '미션':0.42, 'Self':0.18, '영성':0.06, '업무':0.22, '가족':0.14, '습관':-0.03 };
+  cats.forEach(cat => {
+    const pts = Math.round(total * (mockCatPcts[cat] || 0));
+    const el = document.createElement('div');
+    el.className = 'breakdown-row';
+    el.innerHTML = `
+      <span>${catIcons[cat]} ${cat}</span>
+      <span class="pts ${pts < 0 ? 'neg' : 'pos'}">${pts >= 0 ? '+' : ''}${pts}</span>
+    `;
+    breakdown.appendChild(el);
+  });
+
+  // Mini calendar
+  renderMiniCalendar('mini-calendar');
+}
+
+function renderMiniCalendar(containerId) {
+  const container = document.getElementById(containerId);
+  const days = ['일', '월', '화', '수', '목', '금', '토'];
+  const year = 2026;
+  const month = state.currentMonth;
+  const firstDay = new Date(year, month - 1, 1).getDay();
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const monthData = getMonthData();
+  const today = new Date().getDate();
+  const isCurrentMonth = month === new Date().getMonth() + 1;
+
+  let html = '<div class="calendar-grid">';
+  days.forEach(d => html += `<div class="cal-header">${d}</div>`);
+  for (let i = 0; i < firstDay; i++) html += '<div class="cal-day empty"></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const score = monthData.days[d];
+    const v = score !== undefined ? (typeof score === 'object' ? score.total : score) : null;
+    let lvClass = '';
+    if (v !== null) {
+      if (v >= 80) lvClass = 'lv5';
+      else if (v >= 60) lvClass = 'lv4';
+      else if (v >= 40) lvClass = 'lv3';
+      else lvClass = 'lv2';
+    }
+    const todayClass = (isCurrentMonth && d === today) ? 'today' : '';
+    html += `<div class="cal-day ${lvClass} ${todayClass}" onclick="showDayDetail(${d})">
+      <span class="day-num">${d}</span>
+      ${v !== null ? `<span class="day-score" style="color:${getScoreColor(v)}">${v}</span>` : ''}
+    </div>`;
+  }
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function getScoreColor(v) {
+  if (v >= 80) return 'var(--gold)';
+  if (v >= 60) return 'var(--green)';
+  if (v >= 40) return 'var(--cyan)';
+  return 'var(--purple)';
+}
+
+function renderFullCalendar() {
+  document.getElementById('cal-month-label').textContent = `${state.currentMonth}월`;
+  renderMiniCalendar('full-calendar');
+}
+
+function showDayDetail(day) {
+  const monthData = getMonthData();
+  const score = monthData.days[day];
+  const box = document.getElementById('day-detail-content');
+  if (score === undefined) {
+    box.innerHTML = `<span style="color:var(--text2)">${state.currentMonth}월 ${day}일 — 데이터 없음</span>`;
+    return;
+  }
+  const v = typeof score === 'object' ? score.total : score;
+  const level = getLevel(v * 20);
+  box.innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <div>
+        <div style="font-size:0.8rem;color:var(--text2)">${state.currentMonth}월 ${day}일</div>
+        <div style="font-family:'Orbitron',monospace;font-size:2rem;color:${getScoreColor(v)}">${v}</div>
+        <div style="font-size:0.75rem;color:var(--text2)">점수</div>
+      </div>
+      <div class="level-badge">${level.label}</div>
+    </div>
+  `;
+}
+
+function renderRewards() {
+  const total = getMonthTotal();
+  const cumulative = state.baseCumulative + total;
+
+  // Monthly
+  const mr = document.getElementById('monthly-rewards');
+  mr.innerHTML = '';
+  // No reward card
+  const noEl = document.createElement('div');
+  noEl.className = 'mr-card' + (total < 1000 ? ' achieved' : '');
+  noEl.innerHTML = `<div class="mr-pts">0점</div><div class="mr-prize">😴</div><div class="mr-label ${total < 1000 ? 'achieved' : ''}">1000점 미만</div>`;
+  mr.appendChild(noEl);
+
+  MONTHLY_REWARDS.forEach(r => {
+    const el = document.createElement('div');
+    const achieved = total >= r.threshold;
+    el.className = 'mr-card' + (achieved ? ' achieved' : '');
+    el.innerHTML = `<div class="mr-pts">${r.threshold.toLocaleString()}점</div><div class="mr-prize">${r.icon}</div><div class="mr-label ${achieved ? 'achieved' : ''}">${r.prize}</div>`;
+    mr.appendChild(el);
+  });
+
+  // Cumulative
+  const cr = document.getElementById('cumulative-rewards');
+  cr.innerHTML = '';
+  CUMULATIVE_REWARDS.forEach(r => {
+    const unlocked = cumulative >= r.pts;
+    const el = document.createElement('div');
+    el.className = 'reward-item' + (unlocked ? ' unlocked' : '');
+    el.innerHTML = `
+      <span style="font-size:1.4rem">${r.icon}</span>
+      <span class="reward-pts">${r.pts.toLocaleString()}</span>
+      <span class="reward-name ${unlocked ? '' : 'locked'}">${r.name}</span>
+      ${!unlocked ? `<span style="margin-left:auto;font-size:0.75rem;color:var(--text2)">-${(r.pts - cumulative).toLocaleString()}점</span>` : ''}
+    `;
+    cr.appendChild(el);
+  });
+}
+
+function renderKPI() {
+  const total = getMonthTotal();
+  const monthData = getMonthData();
+  const grid = document.getElementById('kpi-grid');
+  grid.innerHTML = '';
+  KPI.forEach(k => {
+    // Rough estimate of current value
+    const ratio = total / 1793; // vs Jan baseline
+    const baseline = { daily_mission:836, sleep:80, exercise:130, soul_care:87, doc_write:54, lecture:160, publish:195, kids_study:12, family_worship:65, play_kids:6, drink:-70 };
+    const current = Math.round((baseline[k.id] || 0) * ratio);
+    const isOver = k.id === 'drink' ? current > k.target : current >= k.target;
+    const diff = current - k.target;
+    const el = document.createElement('div');
+    el.className = 'kpi-card' + (isOver ? ' over' : ' under');
+    el.innerHTML = `
+      <div class="kpi-name">${k.name}</div>
+      <div class="kpi-vals">
+        <span class="kpi-current" style="color:${isOver ? 'var(--green)' : 'var(--red)'}">${current}</span>
+        <span class="kpi-target">/ ${k.target}</span>
+      </div>
+      <div class="kpi-diff ${diff >= 0 ? 'pos' : 'neg'}">${diff >= 0 ? '▲ +' : '▼ '}${diff}</div>
+      <div class="progress-wrap" style="margin-top:6px">
+        <div class="progress-track" style="height:4px">
+          <div class="progress-fill ${isOver ? 'green' : 'red'}" style="width:${Math.min(100, Math.abs(current/k.target)*100)}%"></div>
+        </div>
+      </div>
+    `;
+    grid.appendChild(el);
+  });
+
+  document.getElementById('kpi-bar').style.width = Math.min(100, Math.round(total / state.goalScore * 100)) + '%';
+  document.getElementById('kpi-pct').textContent = Math.min(100, Math.round(total / state.goalScore * 100)) + '%';
+}
+
+// ============================================================
+// DAILY INPUT
+// ============================================================
+function buildScoreGrid(groupId, containerId) {
+  const items = ITEMS.filter(i => i.group === groupId);
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  items.forEach(item => {
+    const current = state.todayInput[item.id] || 0;
+    const el = document.createElement('div');
+    el.className = 'score-item' + (item.negative ? ' negative' : '');
+    el.id = 'item-' + item.id;
+    el.innerHTML = `
+      <div class="score-icon" style="background:${item.negative ? 'rgba(255,51,102,0.15)' : 'rgba(255,215,0,0.1)'}">
+        ${item.icon}
+      </div>
+      <div class="score-info">
+        <div class="score-name">${item.name}</div>
+        <div class="score-desc">${item.desc}</div>
+        <div class="score-pts">${item.pts > 0 ? '+' : ''}${item.pts}점/${item.unit}</div>
+      </div>
+      <div class="score-input-wrap">
+        <div class="num-input">
+          <button class="num-btn" onclick="changeVal('${item.id}', -1)">−</button>
+          <span class="num-val" id="val-${item.id}">${current}</span>
+          <button class="num-btn" onclick="changeVal('${item.id}', 1)">+</button>
+        </div>
+      </div>
+    `;
+    container.appendChild(el);
+  });
+}
+
+function buildAllGrids() {
+  buildScoreGrid('mission', 'grid-mission');
+  buildScoreGrid('self', 'grid-self');
+  buildScoreGrid('spirit', 'grid-spirit');
+  buildScoreGrid('work', 'grid-work');
+  buildScoreGrid('family', 'grid-family');
+  buildScoreGrid('habit', 'grid-habit');
+}
+
+function changeVal(id, delta) {
+  const item = ITEMS.find(i => i.id === id);
+  if (!item) return;
+  state.todayInput[id] = Math.max(0, (state.todayInput[id] || 0) + delta);
+  document.getElementById('val-' + id).textContent = state.todayInput[id];
+  updateLiveTotal();
+}
+
+function updateLiveTotal() {
+  let total = 0;
+  ITEMS.forEach(item => {
+    const val = state.todayInput[item.id] || 0;
+    total += val * item.pts;
+  });
+  document.getElementById('live-total').textContent = total;
+}
+
+function saveToday() {
+  let total = 0;
+  const detail = {};
+  ITEMS.forEach(item => {
+    const val = state.todayInput[item.id] || 0;
+    total += val * item.pts;
+    if (val > 0) detail[item.id] = val;
+  });
+  const today = new Date().getDate();
+  state.months[state.currentMonth].days[today] = { total, detail };
+
+  // Google Sheets에 저장
+  saveDayToSheets(state.currentMonth, today, total, detail);
+
+  const level = getLevel(total);
+  showToast(`✅ ${today}일 저장! ${total}점 획득 ${level.label}`);
+  if (total >= 60) triggerConfetti();
+  renderDashboard();
+  renderRewards();
+  renderKPI();
+  renderFullCalendar();
+}
+
+// ============================================================
+// UI HELPERS
+// ============================================================
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.add('active');
+  event.target.classList.add('active');
+
+  if (tabId === 'calendar') renderFullCalendar();
+  if (tabId === 'rewards') renderRewards();
+  if (tabId === 'kpi') renderKPI();
+  if (tabId === 'dashboard') renderDashboard();
+  if (tabId === 'settings') {
+    const input = document.getElementById('script-url-input');
+    if (SCRIPT_URL) input.value = SCRIPT_URL;
+  }
+}
+
+function setMonth(m) {
+  state.currentMonth = m;
+  document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-' + m).classList.add('active');
+  renderDashboard();
+  renderFullCalendar();
+  renderRewards();
+  renderKPI();
+}
+
+function setGoal(g) {
+  state.goalScore = g;
+  document.querySelectorAll('[id^="goal-"]').forEach(b => b.classList.remove('active'));
+  document.getElementById('goal-' + g).classList.add('active');
+  renderDashboard();
+  renderKPI();
+}
+
+function showToast(msg) {
+  const old = document.querySelector('.toast');
+  if (old) old.remove();
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+function triggerConfetti() {
+  const container = document.getElementById('confetti');
+  container.innerHTML = '';
+  const colors = ['var(--gold)', 'var(--cyan)', 'var(--green)', 'var(--purple)', 'var(--red)', '#fff'];
+  for (let i = 0; i < 80; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `
+      left: ${Math.random() * 100}vw;
+      top: -20px;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      width: ${6 + Math.random() * 8}px;
+      height: ${6 + Math.random() * 8}px;
+      border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+      animation-delay: ${Math.random() * 1.5}s;
+      animation-duration: ${2 + Math.random() * 2}s;
+    `;
+    container.appendChild(el);
+  }
+  setTimeout(() => container.innerHTML = '', 5000);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.onload = function() {
+  setMonth(3);
+  buildAllGrids();
+  renderDashboard();
+
+  // 저장된 URL이 있으면 자동 연결
+  if (SCRIPT_URL) {
+    setSyncStatus('loading', '🔄 Google Sheets 연결 중...', '저장된 URL로 자동 연결합니다');
+    syncNow();
+  } else {
+    setSyncStatus('disconnected', 'Google Sheets 연동 안 됨', '⚙️ 설정 탭에서 URL을 입력하면 자동 저장됩니다');
+  }
+};
+</script>
+</body>
+</html>
