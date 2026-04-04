@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMS - Self Motivation System</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@300;400;500;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--bg:#0a0a0f;--bg2:#12121a;--bg3:#1a1a26;--card:#16161f;--border:#2a2a3d;--gold:#ffd700;--gold2:#ffaa00;--cyan:#00e5ff;--green:#00ff88;--red:#ff3366;--purple:#b44eff;--text:#e8e8f0;--text2:#8888aa;}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,255,0.03)1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,0.03)1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.W{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 16px 60px;}
+.H{padding:13px 0 9px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(10,10,15,0.95);backdrop-filter:blur(12px);z-index:100;}
+.HI{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.logo{font-family:'Orbitron',monospace;font-weight:900;font-size:1.25rem;letter-spacing:4px;background:linear-gradient(90deg,#ffd700,#00e5ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.logo-sub{font-size:0.58rem;color:var(--text2);letter-spacing:2px;-webkit-text-fill-color:var(--text2);display:block;}
+.mbs{display:flex;gap:5px;overflow-x:auto;max-width:320px;scrollbar-width:none;}
+.mbs::-webkit-scrollbar{display:none;}
+.mb{background:var(--bg3);border:1px solid var(--border);color:var(--text2);padding:5px 13px;border-radius:20px;cursor:pointer;font-size:0.8rem;white-space:nowrap;transition:all 0.2s;}
+.mb.on,.mb:hover{border-color:var(--cyan);color:var(--cyan);}
+.tabs{display:flex;gap:3px;padding:9px 0;overflow-x:auto;}
+.tab{padding:6px 13px;border-radius:8px;cursor:pointer;font-size:0.79rem;font-weight:500;color:var(--text2);border:1px solid transparent;transition:all 0.2s;white-space:nowrap;}
+.tab.on{background:var(--bg3);border-color:var(--gold);color:var(--gold);}
+.hero{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px;padding:13px 0;}
+@media(max-width:580px){.hero{grid-template-columns:1fr 1fr;}}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:15px;}
+.sl{font-size:0.69rem;color:var(--text2);letter-spacing:1px;margin-bottom:5px;}
+.sv{font-family:'Orbitron',monospace;font-size:1.65rem;font-weight:700;}
+.ss{font-size:0.69rem;color:var(--text2);margin-top:4px;}
+.lv{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-weight:700;font-size:0.72rem;margin-top:6px;background:linear-gradient(135deg,#ffaa00,#ffd700);color:#000;}
+.ST{font-family:'Black Han Sans',sans-serif;font-size:0.95rem;letter-spacing:2px;color:var(--gold);margin:17px 0 9px;display:flex;align-items:center;gap:9px;}
+.ST::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent);}
+.cb{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:15px;}
+.pw{margin:5px 0;}.pl{display:flex;justify-content:space-between;font-size:0.69rem;color:var(--text2);margin-bottom:3px;}
+.pt{height:8px;background:var(--bg3);border-radius:4px;overflow:hidden;}
+.pf{height:100%;border-radius:4px;transition:width 0.8s ease;}
+.pf.gold{background:linear-gradient(90deg,#ffaa00,#ffd700);}
+.pf.green{background:linear-gradient(90deg,#00aa55,#00ff88);}
+.pf.red{background:linear-gradient(90deg,#cc0033,#ff3366);}
+.brow{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;}
+.bdg{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:5px 11px;font-size:0.75rem;color:var(--text2);}
+.bdg.on{border-color:var(--gold);background:rgba(255,215,0,0.1);color:var(--gold);}
+.bdr{display:flex;align-items:center;justify-content:space-between;padding:7px 13px;background:var(--bg2);border-radius:8px;font-size:0.82rem;margin-bottom:5px;}
+.pp{font-family:'Orbitron',monospace;font-size:0.75rem;font-weight:700;}
+.dsel{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:6px 11px;border-radius:8px;font-size:0.83rem;cursor:pointer;outline:none;}
+.dbg{background:rgba(255,215,0,0.1);border:1px solid var(--gold);border-radius:8px;padding:4px 12px;font-size:0.8rem;color:var(--gold);font-weight:700;}
+.dtb{background:var(--card);border:1px solid var(--gold);border-radius:15px;padding:15px 19px;margin:10px 0;display:flex;align-items:center;justify-content:space-between;box-shadow:0 0 18px rgba(255,215,0,0.22);}
+.dtv{font-family:'Orbitron',monospace;font-size:1.75rem;font-weight:900;color:var(--gold);}
+.sbtn{background:linear-gradient(135deg,#ffaa00,#ffd700);color:#000;border:none;padding:10px 22px;border-radius:10px;font-family:'Black Han Sans',sans-serif;font-size:0.88rem;letter-spacing:2px;cursor:pointer;transition:all 0.2s;}
+.sbtn:hover{transform:translateY(-2px);box-shadow:0 0 18px rgba(255,215,0,0.4);}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:9px;}
+.si{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;align-items:center;gap:9px;}
+.sic{width:35px;height:35px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.sin{font-weight:500;font-size:0.85rem;}.sid{font-size:0.67rem;color:var(--text2);}.sip{font-size:0.67rem;color:var(--text2);}
+.ni{display:flex;align-items:center;gap:4px;}
+.nb{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:0.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.nb:hover{border-color:var(--gold);color:var(--gold);}
+.neg .nb:hover{border-color:var(--red);color:var(--red);}
+.nv{font-family:'Orbitron',monospace;font-size:0.92rem;font-weight:700;min-width:34px;text-align:center;color:var(--gold);}
+.neg .nv{color:var(--red);}
+.tsec{background:var(--card);border:1px solid rgba(0,229,255,0.3);border-radius:15px;padding:15px;margin-bottom:11px;}
+.thr{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;flex-wrap:wrap;gap:7px;}
+.ttl{font-family:'Black Han Sans',sans-serif;font-size:0.92rem;letter-spacing:2px;color:var(--cyan);}
+.twt{font-family:'Orbitron',monospace;font-size:0.88rem;color:var(--green);font-weight:700;}
+.ws{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:11px;margin-bottom:7px;}
+.ws.run{border-color:var(--green);}
+.ws.done{border-color:rgba(0,229,255,0.4);}
+.wsrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.wnum{font-family:'Orbitron',monospace;font-size:0.72rem;color:var(--text2);min-width:22px;}
+.wni{flex:1;min-width:90px;background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:5px 9px;border-radius:7px;font-size:0.8rem;outline:none;}
+.tbtn{padding:5px 11px;border-radius:7px;border:none;cursor:pointer;font-size:0.76rem;font-weight:700;}
+.tbtn.go{background:rgba(0,255,136,0.14);color:var(--green);border:1px solid var(--green);}
+.tbtn.st{background:rgba(255,51,102,0.14);color:var(--red);border:1px solid var(--red);}
+.tbtn.re{background:rgba(255,215,0,0.1);color:var(--gold);border:1px solid var(--gold);}
+.wtot{font-size:0.75rem;color:var(--text2);margin-top:6px;padding-top:6px;border-top:1px solid var(--border);display:flex;justify-content:space-between;}
+.wpts{font-family:'Orbitron',monospace;font-size:0.72rem;color:var(--gold);}
+.slot-list{margin-top:6px;}
+.slot-row{display:flex;align-items:center;gap:6px;font-size:0.72rem;color:var(--text2);padding:3px 0;}
+.slot-time{font-family:'Orbitron',monospace;font-size:0.7rem;color:var(--cyan);}
+.slot-del{background:transparent;border:none;color:rgba(255,51,102,0.5);cursor:pointer;font-size:0.8rem;}
+.slot-del:hover{color:var(--red);}
+.add-ws{width:100%;background:rgba(0,229,255,0.05);border:1px dashed rgba(0,229,255,0.25);color:var(--cyan);border-radius:10px;padding:8px;cursor:pointer;font-size:0.8rem;margin-top:3px;}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.ch{text-align:center;font-size:0.65rem;color:var(--text2);padding:3px;}
+.cd{aspect-ratio:1;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:0.67rem;cursor:pointer;border:1px solid var(--border);background:var(--bg2);position:relative;}
+.cd:hover{border-color:var(--cyan);}
+.cd.tod{border-color:var(--cyan);background:rgba(0,229,255,0.08);}
+.cd.lv5{background:rgba(255,215,0,0.12);border-color:var(--gold);}
+.cd.lv4{background:rgba(0,255,136,0.1);border-color:#00ff88;}
+.cd.lv3{background:rgba(0,229,255,0.08);border-color:var(--cyan);}
+.cd.lv2{background:rgba(180,78,255,0.08);border-color:var(--purple);}
+.cd.emp{background:transparent;border-color:transparent;cursor:default;}
+.cd.sel{box-shadow:0 0 0 2px var(--gold);}
+.cds{font-family:'Orbitron',monospace;font-size:0.55rem;margin-top:1px;}
+.ri{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px 14px;display:flex;align-items:center;gap:12px;margin-bottom:7px;}
+.ri.un{border-color:var(--gold);background:rgba(255,215,0,0.05);}
+.rpts{font-family:'Orbitron',monospace;font-size:0.82rem;font-weight:700;color:var(--cyan);min-width:70px;}
+.rlk{color:var(--text2);}
+.mrg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:7px;}
+@media(max-width:480px){.mrg{grid-template-columns:repeat(2,1fr);}}
+.mrc{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center;}
+.mrc.ac{border-color:var(--gold);background:rgba(255,215,0,0.05);}
+.mrp{font-family:'Orbitron',monospace;font-size:0.72rem;color:var(--gold);margin-bottom:4px;}
+.kg{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:7px;margin-top:7px;}
+.kc{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px;}
+.kc.ov{border-color:#00ff88;}.kc.un{border-color:#ff3366;}
+.kn{font-size:0.75rem;color:var(--text2);margin-bottom:3px;}
+.kvs{display:flex;justify-content:space-between;align-items:baseline;}
+.kv{font-family:'Orbitron',monospace;font-size:0.93rem;font-weight:700;}
+.kt{font-size:0.69rem;color:var(--text2);}
+.kd{font-size:0.72rem;font-weight:600;margin-top:3px;}
+.tw{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:9999;pointer-events:none;}
+.toast{background:var(--bg3);border:1px solid var(--gold);border-radius:12px;padding:9px 19px;font-weight:500;color:var(--gold);white-space:nowrap;animation:tIn 0.3s ease;}
+@keyframes tIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.cp{position:fixed;pointer-events:none;z-index:9998;animation:fall linear forwards;}
+@keyframes fall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(105vh) rotate(720deg);opacity:0}}
+.sb-badge{font-size:0.67rem;padding:3px 10px;border-radius:20px;border:1px solid;display:inline-flex;align-items:center;gap:4px;}
+.sb-ok{color:var(--green);border-color:rgba(0,255,136,0.3);background:rgba(0,255,136,0.06);}
+.sb-err{color:var(--red);border-color:rgba(255,51,102,0.3);background:rgba(255,51,102,0.06);}
+.sb-loading{color:var(--text2);border-color:var(--border);background:var(--bg3);}
+#loading{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999;font-family:'Orbitron',monospace;font-size:1.1rem;letter-spacing:4px;color:var(--gold);}
+.hidden{display:none!important;}
+</style>
+</head>
+<body>
+<div id="loading">SMS LOADING...</div>
+<div id="app" class="hidden">
+  <div id="toast-container" class="tw"></div>
+  <div id="confetti-container"></div>
+  <header class="H">
+    <div class="W" style="padding:0 16px">
+      <div class="HI">
+        <div class="logo">SMS<span class="logo-sub">Self Motivation System</span></div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="sb-status" class="sb-badge sb-loading">⏳ 연결중</span>
+          <div class="mbs" id="month-btns"></div>
+        </div>
+      </div>
+      <div class="tabs" id="tabs"></div>
+    </div>
+  </header>
+  <div class="W" id="main-content"></div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://kdqygcwrngflouoqqppa.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtkcXlnY3dybmdmbG91b3FxcHBhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyODUyNTIsImV4cCI6MjA5MDg2MTI1Mn0.EISm4R7UGCmrBxyxZjlRdIQrzTGR_eq0wTAWTqAG08o';
+const SB = { 'Content-Type':'application/json', 'apikey':SUPABASE_KEY, 'Authorization':'Bearer '+SUPABASE_KEY };
+
+const ITEMS = [
+  {cat:'미션',id:'daily_mission',name:'일간 미션',desc:'매일 Clear',pts:40,unit:'달성률',icon:'🎯',group:'mission',step:0.2,max:1},
+  {cat:'미션',id:'weekly_mission',name:'주간 미션',desc:'주간 Clear',pts:100,unit:'회',icon:'📅',group:'mission',step:0.2,max:1},
+  {cat:'미션',id:'monthly_mission',name:'월간 미션',desc:'월간 Clear',pts:100,unit:'회',icon:'🏆',group:'mission',step:0.2,max:1},
+  {cat:'미션',id:'special_mission',name:'특별 미션',desc:'30일 챌린지',pts:100,unit:'회',icon:'⭐',group:'mission',step:0.2,max:1},
+  {cat:'Self',id:'sleep',name:'취침/기상',desc:'23:00~07:00',pts:5,unit:'회',icon:'🌙',group:'self'},
+  {cat:'Self',id:'exercise',name:'운동',desc:'매일 Clear',pts:10,unit:'회',icon:'💪',group:'self'},
+  {cat:'영성',id:'soul_care',name:'영혼 돌봄',desc:'한 영혼에게 연락',pts:3,unit:'회',icon:'✝️',group:'spirit'},
+  {cat:'업무',id:'doc_write',name:'자료 작성',desc:'작성 Page당',pts:3,unit:'장',icon:'📝',group:'work'},
+  {cat:'업무',id:'lecture',name:'강의',desc:'시간당',pts:5,unit:'시간',icon:'🎤',group:'work'},
+  {cat:'업무',id:'publish',name:'출판',desc:'20분/Page당',pts:5,unit:'page',icon:'📖',group:'work'},
+  {cat:'가족',id:'kids_study',name:'아이들 공부',desc:'시행시 30분',pts:3,unit:'회',icon:'📚',group:'family'},
+  {cat:'가족',id:'family_worship',name:'가족 예배',desc:'주 3회 목표',pts:5,unit:'회',icon:'🙏',group:'family'},
+  {cat:'가족',id:'play_kids',name:'애들과 놀기',desc:'시행시',pts:3,unit:'회',icon:'🎈',group:'family'},
+  {cat:'습관',id:'drink',name:'음주',desc:'회당 감점!',pts:-10,unit:'회',icon:'🍺',group:'habit',negative:true},
+];
+
+const CUM_REWARDS = [
+  {pts:110000,name:'이어폰 구매',icon:'🎧'},{pts:115000,name:'현정 차 변경',icon:'🚗'},
+  {pts:120000,name:'노트북',icon:'💻'},{pts:125000,name:'가족 해외 여행',icon:'✈️'},
+  {pts:130000,name:'자전거',icon:'🚲'},{pts:135000,name:'여행',icon:'🌴'},
+  {pts:140000,name:'오디오',icon:'🎵'},{pts:145000,name:'여행',icon:'🗺️'},
+  {pts:150000,name:'차 변경 (Q7..)',icon:'🚙'},
+];
+const MON_REWARDS = [
+  {threshold:1000,prize:'쇼핑권 1개',icon:'🛍️'},
+  {threshold:1300,prize:'쇼핑권 2개',icon:'🛍️🛍️'},
+  {threshold:1500,prize:'쇼핑권 3개!',icon:'🛍️🛍️🛍️'},
+];
+
+const BASE_CUM = 127632;
+const INIT_MONTHS = {
+  1:{days:{1:52,2:48,3:55,4:10,5:60,6:72,7:45,8:63,9:50,10:55,11:12,12:48,13:65,14:58,15:70,16:62,17:55,18:50,19:48,20:52,21:30,22:63,23:48,24:70,25:75,26:60,27:65,28:58,29:70,30:72,31:68}},
+  2:{days:{1:35,2:50,3:42,4:10,6:38,7:55,8:45,9:60,10:38,11:48,12:55,13:18,14:45,15:38,16:12,19:28,20:35,21:55,22:68,23:65,24:72,25:60,26:45,27:30,28:42}},
+};
+for(let m=3;m<=12;m++) INIT_MONTHS[m]={days:{}};
+
+// ── 상태 ──
+let state = {
+  tab: 'dashboard',
+  month: new Date().getMonth()+1,
+  months: JSON.parse(JSON.stringify(INIT_MONTHS)),
+  inputDay: new Date().getDate(),
+  scores: {},
+  sessions: initSessions(),
+  selDay: null,
+  goal: 1500,
+  saving: false,
+};
+
+function initSessions() { return [1,2,3,4].map(id=>({id,name:'',totalMinutes:0,slots:[],running:false,runStart:''})); }
+function getDayVal(d) { if(d===undefined||d===null) return null; return typeof d==='object'?(d.total||0):d; }
+function getMonthTotal(md) { return Object.values(md.days||{}).reduce((s,d)=>s+(getDayVal(d)||0),0); }
+function getLevel(s) {
+  if(s>=1500) return '🥇 GOLD'; if(s>=1300) return '🥈 SILVER';
+  if(s>=1000) return '🥉 BRONZE'; if(s>=700) return '💙 IRON'; return '⚪ STONE';
+}
+function getScoreColor(v) { if(v>=80) return '#ffd700'; if(v>=60) return '#00ff88'; if(v>=40) return '#00e5ff'; return '#b44eff'; }
+function calcMin(s,e) { if(!s||!e) return 0; const[sh,sm]=s.split(':').map(Number),[eh,em]=e.split(':').map(Number),d=(eh*60+em)-(sh*60+sm); return d>0?d:0; }
+function fmtMin(m) { if(!m) return '0분'; const h=Math.floor(m/60),mn=m%60; return h>0?(mn>0?`${h}시간 ${mn}분`:`${h}시간`):`${mn}분`; }
+function nowHHMM() { const n=new Date(); return `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`; }
+function round2(n) { return Math.round(n*100)/100; }
+function daysInMonth(m) { return new Date(2026,m,0).getDate(); }
+
+function liveTotal() {
+  const s = state;
+  const workPts = Math.floor(s.sessions.reduce((a,ws)=>a+ws.totalMinutes,0)/60);
+  return round2(ITEMS.reduce((sum,item)=>sum+round2((s.scores[item.id]||0)*item.pts),0)+workPts);
+}
+function totalWorkMin() { return state.sessions.reduce((a,ws)=>a+ws.totalMinutes,0); }
+
+// ── Supabase ──
+async function sbLoad() {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/sms_data?select=*`, {headers:SB});
+    const rows = await res.json();
+    if(Array.isArray(rows) && rows.length>0) {
+      rows.forEach(row => {
+        if(!state.months[row.month]) state.months[row.month]={days:{}};
+        state.months[row.month].days[row.day] = {
+          total: row.total,
+          detail: row.detail ? JSON.parse(row.detail) : {}
+        };
+      });
+      setSbStatus('ok');
+      showToast('☁️ Supabase 연결 성공!');
+    } else {
+      setSbStatus('ok');
+    }
+  } catch(e) {
+    console.error('Supabase 로드 실패', e);
+    setSbStatus('err');
+    showToast('⚠️ 오프라인 모드');
+  }
+}
+
+async function sbSave(month, day, total, detail) {
+  try {
+    // 기존 데이터 확인
+    const checkRes = await fetch(`${SUPABASE_URL}/rest/v1/sms_data?month=eq.${month}&day=eq.${day}&select=id`, {headers:SB});
+    const existing = await checkRes.json();
+
+    let res;
+    if(existing && existing.length > 0) {
+      // UPDATE
+      res = await fetch(`${SUPABASE_URL}/rest/v1/sms_data?month=eq.${month}&day=eq.${day}`, {
+        method: 'PATCH',
+        headers: {...SB, 'Prefer':'return=minimal'},
+        body: JSON.stringify({total, detail: JSON.stringify(detail)})
+      });
+    } else {
+      // INSERT
+      res = await fetch(`${SUPABASE_URL}/rest/v1/sms_data`, {
+        method: 'POST',
+        headers: {...SB, 'Prefer':'return=minimal'},
+        body: JSON.stringify({month, day, total, detail: JSON.stringify(detail)})
+      });
+    }
+    if(res.ok) { setSbStatus('ok'); return true; }
+    else {
+      const err = await res.text();
+      console.error('저장 실패:', err);
+      setSbStatus('err'); return false;
+    }
+  } catch(e) { console.error('sbSave 오류:', e); setSbStatus('err'); return false; }
+}
+
+function setSbStatus(s) {
+  const el = document.getElementById('sb-status');
+  if(!el) return;
+  el.className = 'sb-badge sb-'+s;
+  el.textContent = s==='ok'?'☁️ 동기화됨':s==='err'?'⚠️ 오프라인':'⏳ 연결중';
+}
+
+// ── 토스트 ──
+function showToast(msg) {
+  const c = document.getElementById('toast-container');
+  if(!c) return;
+  c.innerHTML = `<div class="toast">${msg}</div>`;
+  setTimeout(()=>{ if(c) c.innerHTML=''; }, 3000);
+}
+
+// ── 컨페티 ──
+function fireConfetti() {
+  const c = document.getElementById('confetti-container');
+  if(!c) return;
+  const cols=['#ffd700','#00e5ff','#00ff88','#b44eff','#ff3366'];
+  c.innerHTML = Array.from({length:55},(_,i)=>{
+    const col=cols[~~(Math.random()*cols.length)],sz=5+Math.random()*8;
+    const dl=Math.random()*1.5,dur=2+Math.random()*2,left=Math.random()*100;
+    const rnd=Math.random()>.5;
+    return `<div class="cp" style="left:${left}vw;top:-20px;width:${sz}px;height:${sz}px;background:${col};border-radius:${rnd?'50%':'2px'};animation-delay:${dl}s;animation-duration:${dur}s"></div>`;
+  }).join('');
+  setTimeout(()=>{ if(c) c.innerHTML=''; }, 5000);
+}
+
+// ── 렌더 ──
+function render() {
+  const s = state;
+  const md = s.months[s.month]||{days:{}};
+  const mTotal = getMonthTotal(md);
+  const cumul = BASE_CUM + Object.values(s.months).reduce((a,m)=>a+getMonthTotal(m),0);
+  const todayReal = new Date().getDate();
+  const isCurMonth = s.month===(new Date().getMonth()+1);
+  const nextRew = CUM_REWARDS.find(r=>r.pts>cumul);
+  const twMin = totalWorkMin();
+  const wPts = Math.floor(twMin/60);
+  const lt = liveTotal();
+
+  // 월 버튼
+  const mbContainer = document.getElementById('month-btns');
+  if(mbContainer) {
+    mbContainer.innerHTML = [1,2,3,4,5,6,7,8,9,10,11,12].map(m=>
+      `<button class="mb${s.month===m?' on':''}" onclick="setMonth(${m})">${m}월${m===(new Date().getMonth()+1)?' ★':''}</button>`
+    ).join('');
+  }
+
+  // 탭
+  const tabsEl = document.getElementById('tabs');
+  if(tabsEl) {
+    tabsEl.innerHTML = [['dashboard','🎮 대시보드'],['daily','✏️ 점수 입력'],['calendar','📅 달력'],['rewards','🏆 보상'],['kpi','📊 KPI']].map(([id,lb])=>
+      `<div class="tab${s.tab===id?' on':''}" onclick="setTab('${id}')">${lb}</div>`
+    ).join('');
+  }
+
+  const main = document.getElementById('main-content');
+  if(!main) return;
+
+  if(s.tab==='dashboard') {
+    main.innerHTML = `
+      <div class="hero">
+        <div class="sc" style="border-color:rgba(255,215,0,0.3)">
+          <div class="sl">이번달 총점</div>
+          <div class="sv" style="color:#ffd700">${mTotal.toLocaleString()}</div>
+          <div class="ss">${Object.keys(md.days).length}일 입력됨</div>
+          <div class="lv">${getLevel(mTotal)}</div>
+        </div>
+        <div class="sc" style="border-color:rgba(0,229,255,0.3)">
+          <div class="sl">오늘 점수</div>
+          <div class="sv" style="color:#00e5ff">${getDayVal(md.days[todayReal])??'-'}</div>
+          <div class="ss">${getDayVal(md.days[todayReal])!==null?'오늘 입력됨':'아직 입력 안 함'}</div>
+        </div>
+        <div class="sc" style="border-color:rgba(0,255,136,0.3)">
+          <div class="sl">누계 점수</div>
+          <div class="sv" style="color:#00ff88">${cumul.toLocaleString()}</div>
+          <div class="ss">다음 보상까지 <span style="color:#ffd700">${nextRew?(nextRew.pts-cumul).toLocaleString():'MAX!'}점</span></div>
+        </div>
+      </div>
+      <div class="ST">🎯 이번달 목표</div>
+      <div class="cb" style="margin-bottom:11px">
+        <div class="pw">
+          <div class="pl"><span>월 목표: ${s.goal.toLocaleString()}점</span><span>${Math.min(100,Math.round(mTotal/s.goal*100))}%</span></div>
+          <div class="pt"><div class="pf gold" style="width:${Math.min(100,mTotal/s.goal*100)}%"></div></div>
+        </div>
+        <div class="brow">
+          <div class="bdg${mTotal>=1000?' on':''}">🥉 1000점</div>
+          <div class="bdg${mTotal>=1300?' on':''}">🥈 1300점</div>
+          <div class="bdg${mTotal>=1500?' on':''}">🥇 1500점!</div>
+        </div>
+      </div>
+      <div class="ST">🗓 이번달 달력</div>
+      <div class="cb">${renderCalendar(md, s.month, s.selDay, todayReal)}</div>
+    `;
+  }
+
+  else if(s.tab==='daily') {
+    const dayOpts = Array.from({length:daysInMonth(s.month)},(_,i)=>i+1)
+      .map(d=>`<option value="${d}"${d===s.inputDay?' selected':''}>${s.month}월 ${d}일${d===todayReal&&isCurMonth?' (오늘)':''}</option>`).join('');
+    const savedBadge = getDayVal(md.days[s.inputDay])!==null ? `<span class="dbg">✅ 저장됨: ${getDayVal(md.days[s.inputDay])}점</span>` : '';
+
+    const sessionsHTML = s.sessions.map(ws=>{
+      const isDone = ws.totalMinutes>0;
+      const slotsHTML = ws.slots.map((sl,idx)=>
+        `<div class="slot-row"><span class="slot-time">${sl.start}~${sl.end}</span><span style="margin-left:5px">${fmtMin(sl.minutes)}</span><button class="slot-del" onclick="delSlot(${ws.id},${idx})">✕</button></div>`
+      ).join('');
+      const timerBtn = ws.running
+        ? `<span style="font-family:Orbitron,monospace;font-size:0.72rem;color:var(--green)">${ws.runStart}~</span><button class="tbtn st" onclick="stopTimer(${ws.id})">■ 종료</button>`
+        : `<button class="tbtn go" onclick="startTimer(${ws.id})">▶ 시작</button>`;
+      const resumeBtn = isDone&&!ws.running ? `<button class="tbtn re" onclick="startTimer(${ws.id})">↩ 재시작</button>` : '';
+      return `
+        <div class="ws${ws.running?' run':isDone?' done':''}">
+          <div class="wsrow">
+            <span class="wnum">#${ws.id}</span>
+            <input class="wni" placeholder="업무 ${ws.id}" value="${ws.name}" onchange="updateName(${ws.id},this.value)">
+            ${timerBtn}${resumeBtn}
+          </div>
+          ${slotsHTML?`<div class="slot-list">${slotsHTML}</div>`:''}
+          ${isDone?`<div class="wtot"><span>누적</span><span class="wpts">${fmtMin(ws.totalMinutes)} · +${Math.floor(ws.totalMinutes/60)}점</span></div>`:''}
+        </div>`;
+    }).join('');
+
+    const groups = [{lb:'🎯 미션',g:'mission'},{lb:'💪 Self',g:'self'},{lb:'✝️ 영성',g:'spirit'},{lb:'💼 업무',g:'work'},{lb:'👨‍👩‍👧‍👦 가족',g:'family'},{lb:'🚫 습관',g:'habit'}];
+    const itemsHTML = groups.map(({lb,g})=>{
+      const items = ITEMS.filter(i=>i.group===g).map(item=>{
+        const val = s.scores[item.id]||0;
+        const isMax = item.max!==undefined&&val>=item.max;
+        return `
+          <div class="si${item.negative?' neg':''}">
+            <div class="sic" style="background:${item.negative?'rgba(255,51,102,0.14)':'rgba(255,215,0,0.09)'}">${item.icon}</div>
+            <div style="flex:1;min-width:0">
+              <div class="sin">${item.name}</div>
+              <div class="sid">${item.desc}</div>
+              <div class="sip">${item.pts>0?'+':''}${item.pts}점/${item.unit}${item.step?` (${item.step}씩)`:''}</div>
+            </div>
+            <div class="ni">
+              <button class="nb" onclick="changeScore('${item.id}',-1)">−</button>
+              <span class="nv" style="color:${item.negative?'var(--red)':'var(--gold)'};min-width:${item.step?'42px':'28px'}">${val}</span>
+              <button class="nb" onclick="changeScore('${item.id}',1)" ${isMax?'disabled style="opacity:0.3"':''}>+</button>
+            </div>
+          </div>`;
+      }).join('');
+      return `<div class="ST">${lb}</div><div class="sg">${items}</div>`;
+    }).join('');
+
+    main.innerHTML = `
+      <div class="cb" style="margin:11px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <div style="font-size:0.76rem;color:var(--text2)">📅 입력 날짜</div>
+        <select class="dsel" onchange="setInputDay(Number(this.value))">${dayOpts}</select>
+        ${savedBadge}
+      </div>
+      <div class="dtb">
+        <div>
+          <div style="font-size:0.78rem;color:var(--text2)">${s.month}월 ${s.inputDay}일 점수</div>
+          <div class="dtv">${lt}</div>
+          ${wPts>0?`<div style="font-size:0.7rem;color:var(--cyan);margin-top:2px">업무시간 +${wPts}점 (${fmtMin(twMin)})</div>`:''}
+        </div>
+        <button class="sbtn" onclick="saveDay()">${s.saving?'저장중...':'💾 저장'}</button>
+      </div>
+      <div class="ST">⏱ 업무 타이머</div>
+      <div class="tsec">
+        <div class="thr">
+          <div class="ttl">오늘의 순 업무 시간</div>
+          <div><span class="twt">총 ${fmtMin(twMin)}</span><span style="font-size:0.7rem;color:var(--gold);margin-left:7px">+${wPts}점</span></div>
+        </div>
+        ${sessionsHTML}
+        <button class="add-ws" onclick="addSession()">+ 업무 항목 추가</button>
+        <div style="font-size:0.7rem;color:var(--text2);margin-top:7px">💡 ▶시작 → ■종료. 쉬고 ↩재시작하면 누적. 1시간=1점</div>
+      </div>
+      ${itemsHTML}
+    `;
+  }
+
+  else if(s.tab==='calendar') {
+    const dayDetail = s.selDay ? (()=>{
+      const d=md.days[s.selDay], v=getDayVal(d);
+      if(v===null) return `<div class="cb" style="margin-top:11px"><div style="color:var(--text2);font-size:0.82rem">데이터 없음</div></div>`;
+      return `<div class="cb" style="margin-top:11px">
+        <div style="font-family:Black Han Sans,sans-serif;font-size:0.93rem;color:var(--gold);margin-bottom:11px">${s.month}월 ${s.selDay}일 상세</div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+          <div style="font-family:Orbitron,monospace;font-size:1.7rem;color:${getScoreColor(v)}">${v}</div>
+          <div class="lv">${getLevel(v*10)}</div>
+        </div>
+        <button class="sbtn" style="font-size:0.78rem;padding:7px 15px" onclick="goEdit(${s.selDay})">✏️ 수정하기</button>
+      </div>`;
+    })() : '';
+    main.innerHTML = `
+      <div class="ST">📅 ${s.month}월 달력</div>
+      <div class="cb">${renderCalendar(md, s.month, s.selDay, todayReal, true)}</div>
+      ${dayDetail}
+    `;
+  }
+
+  else if(s.tab==='rewards') {
+    const mrHTML = MON_REWARDS.map(r=>`
+      <div class="mrc${mTotal>=r.threshold?' ac':''}">
+        <div class="mrp">${r.threshold.toLocaleString()}점</div>
+        <div style="font-size:1.1rem;margin-bottom:3px">${r.icon}</div>
+        <div style="font-size:0.69rem">${r.prize}</div>
+      </div>`).join('');
+    const crHTML = CUM_REWARDS.map(r=>{
+      const ul=cumul>=r.pts;
+      return `<div class="ri${ul?' un':''}">
+        <span style="font-size:1.2rem">${r.icon}</span>
+        <span class="rpts">${r.pts.toLocaleString()}</span>
+        <span class="${ul?'':'rlk'}">${r.name}</span>
+        ${ul?`<span style="margin-left:auto;color:#ffd700">✓</span>`:`<span style="margin-left:auto;font-size:0.69rem;color:var(--text2)">-${(r.pts-cumul).toLocaleString()}점</span>`}
+      </div>`;
+    }).join('');
+    main.innerHTML = `
+      <div class="ST">🎁 이번달 인센티브</div>
+      <div class="mrg">${mrHTML}</div>
+      <div style="background:rgba(255,215,0,0.06);border:1px solid rgba(255,215,0,0.18);border-radius:11px;padding:10px 14px;margin:9px 0;font-size:0.82rem">
+        💛 월 1000점 넘으면 → <strong style="color:#ffd700">현정과 월말 쇼핑!</strong> 🛍️
+      </div>
+      <div class="ST">🏆 누계 보상 달성표</div>
+      ${crHTML}
+    `;
+  }
+
+  else if(s.tab==='kpi') {
+    const kpiItems = [{id:'daily_mission',name:'일간 미션',target:836},{id:'sleep',name:'취침/기상',target:80},{id:'exercise',name:'운동',target:130},{id:'soul_care',name:'영혼 돌봄',target:87},{id:'doc_write',name:'자료 작성',target:54},{id:'lecture',name:'강의',target:160},{id:'publish',name:'출판',target:195},{id:'family_worship',name:'가족 예배',target:65},{id:'play_kids',name:'애들과 놀기',target:6},{id:'drink',name:'음주(감점)',target:-70}];
+    const base={daily_mission:836,sleep:80,exercise:130,soul_care:87,doc_write:54,lecture:160,publish:195,family_worship:65,play_kids:6,drink:-70};
+    const ratio=mTotal/1793;
+    const kpiHTML = kpiItems.map(k=>{
+      const cur=Math.round((base[k.id]||0)*ratio),over=k.id==='drink'?cur>k.target:cur>=k.target,diff=cur-k.target;
+      return `<div class="kc${over?' ov':' un'}">
+        <div class="kn">${k.name}</div>
+        <div class="kvs"><span class="kv" style="color:${over?'#00ff88':'#ff3366'}">${cur}</span><span class="kt">/ ${k.target}</span></div>
+        <div class="kd" style="color:${diff>=0?'#00ff88':'#ff3366'}">${diff>=0?'▲ +':'▼ '}${diff}</div>
+        <div class="pt" style="height:4px;margin-top:4px"><div class="pf ${over?'green':'red'}" style="width:${Math.min(100,Math.abs(cur/(k.target||1))*100)}%"></div></div>
+      </div>`;
+    }).join('');
+    const goalBtns = [1000,1300,1500].map(g=>`<button class="mb${s.goal===g?' on':''}" onclick="setGoal(${g})">${g.toLocaleString()}점</button>`).join('');
+    main.innerHTML = `
+      <div class="ST">🎯 월 목표 점수</div>
+      <div class="cb" style="margin-bottom:11px">
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:11px">${goalBtns}</div>
+        <div class="pw">
+          <div class="pl"><span>진행률</span><span>${Math.min(100,Math.round(mTotal/s.goal*100))}%</span></div>
+          <div class="pt" style="height:11px"><div class="pf gold" style="width:${Math.min(100,mTotal/s.goal*100)}%"></div></div>
+        </div>
+      </div>
+      <div class="ST">📊 KPI 현황</div>
+      <div class="kg">${kpiHTML}</div>
+    `;
+  }
+}
+
+function renderCalendar(md, month, selDay, todayReal, clickable=false) {
+  const year=2026, fd=new Date(year,month-1,1).getDay(), dim=new Date(year,month,0).getDate();
+  const isCur=month===(new Date().getMonth()+1);
+  const days=['일','월','화','수','목','금','토'];
+  const heads = days.map(d=>`<div class="ch">${d}</div>`).join('');
+  const empties = Array.from({length:fd},(_,i)=>`<div class="cd emp"></div>`).join('');
+  const cells = Array.from({length:dim},(_,i)=>{
+    const d=i+1, dd=md.days[d], v=getDayVal(dd);
+    let lv=''; if(v!==null){if(v>=80)lv='lv5';else if(v>=60)lv='lv4';else if(v>=40)lv='lv3';else lv='lv2';}
+    const onclick = clickable ? `onclick="selectDay(${d})"` : `onclick="selectDay(${d})"`;
+    return `<div class="cd${lv?' '+lv:''}${isCur&&d===todayReal?' tod':''}${selDay===d?' sel':''}" ${onclick}>
+      <span style="font-weight:500">${d}</span>
+      ${v!==null?`<span class="cds" style="color:${getScoreColor(v)}">${v}</span>`:''}
+    </div>`;
+  }).join('');
+  return `<div class="cg">${heads}${empties}${cells}</div>`;
+}
+
+// ── 액션 ──
+function setTab(t) { state.tab=t; render(); }
+function setMonth(m) { state.month=m; state.selDay=null; const td=new Date().getDate(); state.inputDay=m===(new Date().getMonth()+1)?td:1; loadDayData(); render(); }
+function setInputDay(d) { state.inputDay=d; loadDayData(); render(); }
+function selectDay(d) { state.selDay=d; state.inputDay=d; loadDayData(); render(); }
+function setGoal(g) { state.goal=g; render(); }
+function goEdit(d) { state.inputDay=d; state.tab='daily'; render(); }
+
+function loadDayData() {
+  const d = (state.months[state.month]?.days||{})[state.inputDay];
+  if(d && typeof d==='object') {
+    state.scores = d.detail||{};
+    state.sessions = d.sessions ? d.sessions.map(s=>({...s,running:false,runStart:''})) : initSessions();
+  } else { state.scores={}; state.sessions=initSessions(); }
+}
+
+function changeScore(id, delta) {
+  const item = ITEMS.find(i=>i.id===id);
+  if(!item) return;
+  const step=item.step||1, max=item.max;
+  let next = round2((state.scores[id]||0)+delta*step);
+  if(next<0) next=0;
+  if(max!==undefined&&next>max) next=max;
+  state.scores[id]=next;
+  render();
+}
+
+function startTimer(id) {
+  const t=nowHHMM();
+  state.sessions = state.sessions.map(s=>s.id===id?{...s,running:true,runStart:t}:s);
+  render();
+}
+function stopTimer(id) {
+  const t=nowHHMM();
+  state.sessions = state.sessions.map(s=>{
+    if(s.id!==id) return s;
+    const m=calcMin(s.runStart,t);
+    return {...s,running:false,runStart:'',totalMinutes:s.totalMinutes+m,slots:m>0?[...s.slots,{start:s.runStart,end:t,minutes:m}]:s.slots};
+  });
+  render();
+}
+function delSlot(sid,idx) {
+  state.sessions = state.sessions.map(s=>{ if(s.id!==sid) return s; const ns=s.slots.filter((_,i)=>i!==idx); return {...s,slots:ns,totalMinutes:ns.reduce((a,sl)=>a+sl.minutes,0)}; });
+  render();
+}
+function addSession() { const id=state.sessions.length+1; state.sessions=[...state.sessions,{id,name:'',totalMinutes:0,slots:[],running:false,runStart:''}]; render(); }
+function updateName(id,val) { state.sessions=state.sessions.map(s=>s.id===id?{...s,name:val}:s); }
+
+async function saveDay() {
+  const s=state;
+  const detail={};
+  ITEMS.forEach(i=>{if(s.scores[i.id]) detail[i.id]=s.scores[i.id];});
+  const saveSessions=s.sessions.map(ss=>({...ss,running:false,runStart:''}));
+  const twMin=totalWorkMin(), wPts=Math.floor(twMin/60), lt=liveTotal();
+  if(!s.months[s.month]) s.months[s.month]={days:{}};
+  s.months[s.month].days[s.inputDay]={total:lt,detail,sessions:saveSessions,totalWorkMin:twMin,workPts:wPts};
+  s.saving=true; render();
+  const ok = await sbSave(s.month, s.inputDay, lt, detail);
+  s.saving=false;
+  if(ok) {
+    showToast(`✅ ${s.month}월 ${s.inputDay}일 저장! ${lt}점`);
+    if(lt>=60) fireConfetti();
+  } else {
+    showToast('⚠️ 저장 실패 - 네트워크 확인');
+  }
+  render();
+}
+
+// ── 초기화 ──
+async function init() {
+  await sbLoad();
+  loadDayData();
+  document.getElementById('loading').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  render();
+}
+
+init();
+</script>
+</body>
+</html>
